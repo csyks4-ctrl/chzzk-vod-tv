@@ -104,7 +104,7 @@ fun ChannelScreen(
                 TvButton(
                     text = f.label,
                     selected = state.filter == f,
-                    onClick = { state.setFilter(f) },
+                    onClick = { state.selectFilter(f) },
                 )
             }
         }

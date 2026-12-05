@@ -178,7 +178,7 @@ class ChannelState(
         loadMore()
     }
 
-    fun setFilter(f: VodFilter) {
+    fun selectFilter(f: VodFilter) {
         if (f == filter) return
         filter = f
         gen++
