@@ -1,0 +1,44 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk chzzk-vod-tv.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chzzk-vod-tv-apk
+          path: chzzk-vod-tv.apk
+
+      - name: Publish release (phone-friendly download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest chzzk-vod-tv.apk \
+            --title "치지직 다시보기 (최신 APK)" \
+            --notes "TV에 설치할 APK 파일입니다. chzzk-vod-tv.apk 를 받으세요."
